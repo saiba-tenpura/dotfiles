@@ -4,12 +4,14 @@ After=network.target
 
 [Service]
 ExecStart=/usr/bin/llama-server --host 127.0.0.1 \
-                                --port 8080 \
-                                --device ROCm0 \
+                                --port 9931 \
+                                --device Vulkan0 \
                                 --jinja \
-                                --load-mode none \
+                                --lazy-mode on \
+                                --load-mode mmap \
                                 --models-max 1 \
-                                --no-mmproj \
+                                --no-mmproj-offload \
+                                --override-tensor per_layer_token_embd=CPU \
                                 --reasoning-preserve \
                                 --sleep-idle-seconds 3600 \
                                 --models-preset %h/.config/llama.cpp/preset.ini
