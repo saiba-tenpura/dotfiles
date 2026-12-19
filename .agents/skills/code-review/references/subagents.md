@@ -1,4 +1,4 @@
-# Delegating to subagents (pi-subagents)
+# Delegating to subagents
 
 Fresh-context `reviewer` children keep each angle's exploration out of the
 parent window and give every angle a clean 128k budget of its own. Use this
@@ -6,11 +6,10 @@ mode when the `subagent` tool is available.
 
 ## Availability
 
-- `subagent` tool visible → delegate.
-- Only `subagents_enable` visible → call it first. If `subagent` becomes
-  available, delegate; otherwise run inline and note that a re-run gets
-  subagents.
-- Neither → run inline; the level files describe the inline path.
+- `subagent` tool visible → delegate. It comes from the custom extension in
+  `~/.pi/agent/extensions/subagent/`; if it is missing, the extension is not
+  loaded (`/reload` or restart Pi).
+- Tool not visible → run inline; the level files describe the inline path.
 
 This skill authorizes fanout at `max` by default, and at `high`/`xhigh` when
 the user asks or the diff plus surrounding files would not fit one context
@@ -21,20 +20,21 @@ user asks.
 
 One fresh `reviewer` child per angle or axis, launched together:
 
-```typescript
-subagent({ workflow: "parallel", args: { tasks: [
-  { agent: "reviewer", label: "correctness: line-by-line", task: "<brief>" },
-  { agent: "reviewer", label: "correctness: removed behavior", task: "<brief>" },
-  { agent: "reviewer", label: "standards", task: "<brief>" },
-] } })
+```text
+subagent({ tasks: [
+  { agent: "reviewer", task: "<brief>" },
+  { agent: "reviewer", task: "<brief>" },
+  { agent: "reviewer", task: "<brief>" },
+] })
 ```
 
-- Use the built-in `reviewer` agent (read-only, fresh context). Omit `model`
-  so children inherit the parent's, unless the user or settings pin one.
-- Launches are async by default. After launching, yield or do safe
-  independent work; native completion wakes the session. Do not poll or sleep.
-- Children do not spawn subagents of their own.
-- Max 8 tasks per fanout; split larger plans across rounds.
+- Use the `reviewer` agent (read-only: read/grep/find/ls, defined in
+  `~/.pi/agent/agents/reviewer.md`). Omitting `agent` runs a default child
+  with all tools — prefer `reviewer` for review angles.
+- The call returns when all children finish; keep fanouts to at most 8 tasks
+  (children run 4 at a time). Children do not spawn subagents of their own.
+- Children inherit this session's model and thinking level unless their agent
+  definition pins a model.
 
 ## Brief template
 
@@ -74,6 +74,6 @@ Per-axis variants:
 
 ## Aggregation
 
-Collect the children's final replies, then run the parent's dedup, severity,
-and output contract (SKILL.md §6). Keep the axes separate; do not rerank
-findings across them.
+The tool returns each child's final answer. Collect them, then run the
+parent's dedup, severity, and output contract (SKILL.md §6). Keep the axes
+separate; do not rerank findings across them.

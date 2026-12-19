@@ -3,10 +3,6 @@
   "defaultProvider": "llama.cpp",
   "defaultModel": "Qwen4-35B-A3B",
   "packages": [
-    "npm:@juicesharp/rpiv-ask-user-question",
-    "npm:pi-subagents"
-  ],
-  "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
-  }
+    "npm:@juicesharp/rpiv-ask-user-question"
+  ]
 }
